@@ -1,6 +1,7 @@
 document.addEventListener("DOMContentLoaded", function() {
     loadTasks();
     setupDateTimeInputs();
+    setupCalendarPicker();
 });
 
 function setupDateTimeInputs() {
@@ -14,6 +15,59 @@ function setupDateTimeInputs() {
     enforceNumericInput('taskDeadlineDay');
     enforceNumericInput('taskDeadlineHour');
     enforceNumericInput('taskDeadlineMinute');
+}
+
+function setupCalendarPicker() {
+    const calendarBtn = document.getElementById('taskDeadlineCalendarBtn');
+    const datePicker = document.getElementById('taskDeadlinePicker');
+    
+    if (calendarBtn && datePicker) {
+        calendarBtn.addEventListener('click', function() {
+            syncInputsToPicker('taskDeadline');
+            datePicker.showPicker ? datePicker.showPicker() : datePicker.click();
+        });
+        
+        datePicker.addEventListener('change', function() {
+            if (this.value) {
+                syncPickerToInputs(this.value, 'taskDeadline');
+            }
+        });
+    }
+}
+
+function syncInputsToPicker(prefix) {
+    const year = document.getElementById(prefix + 'Year')?.value || '';
+    const month = document.getElementById(prefix + 'Month')?.value || '';
+    const day = document.getElementById(prefix + 'Day')?.value || '';
+    const hour = document.getElementById(prefix + 'Hour')?.value || '';
+    const minute = document.getElementById(prefix + 'Minute')?.value || '';
+    
+    const picker = document.getElementById(prefix + 'Picker');
+    if (!picker) return;
+    
+    if (year && month && day && hour && minute) {
+        picker.value = `${year}-${month}-${day}T${hour}:${minute}`;
+    } else {
+        const now = new Date();
+        const defaultYear = now.getFullYear();
+        const defaultMonth = String(now.getMonth() + 1).padStart(2, '0');
+        const defaultDay = String(now.getDate()).padStart(2, '0');
+        const defaultHour = String(now.getHours()).padStart(2, '0');
+        const defaultMinute = String(now.getMinutes()).padStart(2, '0');
+        
+        picker.value = `${defaultYear}-${defaultMonth}-${defaultDay}T${defaultHour}:${defaultMinute}`;
+    }
+}
+
+function syncPickerToInputs(pickerValue, prefix) {
+    const match = pickerValue.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
+    if (match) {
+        setInputValue(prefix + 'Year', match[1]);
+        setInputValue(prefix + 'Month', match[2]);
+        setInputValue(prefix + 'Day', match[3]);
+        setInputValue(prefix + 'Hour', match[4]);
+        setInputValue(prefix + 'Minute', match[5]);
+    }
 }
 
 function setupAutoTab(currentId, nextId, maxLength) {
@@ -412,6 +466,8 @@ function startEditTask(id) {
                 <input type="text" id="editDeadlineHour_${id}" placeholder="HH" maxlength="2" class="dt-hour" title="Hour (00-23)" value="${hour}">
                 <span class="dt-separator">:</span>
                 <input type="text" id="editDeadlineMinute_${id}" placeholder="MM" maxlength="2" class="dt-minute" title="Minute (00-59)" value="${minute}">
+                <button type="button" class="calendar-btn" id="editDeadlineCalendarBtn_${id}" title="Open Calendar">📅</button>
+                <input type="datetime-local" id="editDeadlinePicker_${id}" class="datetime-picker-hidden">
             </div>
             
             <div class="task-edit-actions">
@@ -427,6 +483,7 @@ function startEditTask(id) {
 function setupEditDateTimeInputs(id) {
     const prefix = `editDeadline`;
     const suffix = `_${id}`;
+    const basePrefix = prefix + suffix;
     
     setupAutoTabForEdit(prefix + 'Year' + suffix, prefix + 'Month' + suffix, 4);
     setupAutoTabForEdit(prefix + 'Month' + suffix, prefix + 'Day' + suffix, 2);
@@ -438,6 +495,22 @@ function setupEditDateTimeInputs(id) {
     enforceNumericInput(prefix + 'Day' + suffix);
     enforceNumericInput(prefix + 'Hour' + suffix);
     enforceNumericInput(prefix + 'Minute' + suffix);
+    
+    const calendarBtn = document.getElementById(prefix + 'CalendarBtn' + suffix);
+    const datePicker = document.getElementById(prefix + 'Picker' + suffix);
+    
+    if (calendarBtn && datePicker) {
+        calendarBtn.addEventListener('click', function() {
+            syncInputsToPicker(basePrefix);
+            datePicker.showPicker ? datePicker.showPicker() : datePicker.click();
+        });
+        
+        datePicker.addEventListener('change', function() {
+            if (this.value) {
+                syncPickerToInputs(this.value, basePrefix);
+            }
+        });
+    }
 }
 
 function setupAutoTabForEdit(currentId, nextId, maxLength) {

@@ -48,6 +48,8 @@
                         <input type="text" id="taskDeadlineHour" placeholder="HH" maxlength="2" class="dt-hour" title="Hour (00-23)">
                         <span class="dt-separator">:</span>
                         <input type="text" id="taskDeadlineMinute" placeholder="MM" maxlength="2" class="dt-minute" title="Minute (00-59)">
+                        <button type="button" class="calendar-btn" id="taskDeadlineCalendarBtn" title="Open Calendar">📅</button>
+                        <input type="datetime-local" id="taskDeadlinePicker" class="datetime-picker-hidden">
                     </div>
                     
                     <button onclick="addTask()">Add Task</button>
