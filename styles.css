@@ -9,8 +9,9 @@ body {
     background-color: #f4f4f4;
     display: flex;
     justify-content: center;
-    align-items: center;
+    align-items: flex-start;
     min-height: 100vh;
+    padding: 20px;
 }
 
 .container {
@@ -19,78 +20,244 @@ body {
     border-radius: 10px;
     box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
     width: 100%;
-    max-width: 400px;
-    text-align: center;
+    max-width: 1200px;
 }
 
 h1 {
+    text-align: center;
     margin-bottom: 20px;
+    color: #333;
+}
+
+h2 {
+    color: #555;
+    margin-bottom: 15px;
+    font-size: 1.2rem;
+}
+
+.main-layout {
+    display: flex;
+    gap: 20px;
+    width: 100%;
+}
+
+.form-section {
+    flex: 0 0 350px;
+    background: #f9f9f9;
+    padding: 20px;
+    border-radius: 8px;
+    border: 1px solid #e0e0e0;
+}
+
+.list-section {
+    flex: 1;
+    min-width: 0;
 }
 
 .todo-form {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 12px;
 }
 
-input, select, textarea, button {
+.todo-form label {
+    font-weight: bold;
+    color: #555;
+    font-size: 0.9rem;
+    margin-bottom: 4px;
+}
+
+input[type="text"],
+input[type="datetime-local"],
+textarea,
+select {
     padding: 10px;
     border: 1px solid #ddd;
     border-radius: 5px;
-    font-size: 16px;
+    font-size: 14px;
+    width: 100%;
+    transition: border-color 0.3s;
+}
+
+input[type="text"]:focus,
+input[type="datetime-local"]:focus,
+textarea:focus,
+select:focus {
+    outline: none;
+    border-color: #28a745;
+    box-shadow: 0 0 0 2px rgba(40, 167, 69, 0.1);
+}
+
+textarea {
+    resize: vertical;
+    min-height: 80px;
+    max-height: 200px;
+    overflow-y: auto;
 }
 
 button {
-    background: #28a745;
-    color: white;
-    cursor: pointer;
+    padding: 10px 15px;
     border: none;
+    border-radius: 5px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+    font-weight: bold;
 }
 
-button:hover {
+.todo-form button {
+    background: #28a745;
+    color: white;
+    margin-top: 8px;
+}
+
+.todo-form button:hover {
     background: #218838;
+}
+
+.priority-group {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.radio-label {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    padding: 6px 12px;
+    border-radius: 5px;
+    background: #fff;
+    border: 1px solid #ddd;
+    transition: all 0.3s;
+}
+
+.radio-label:hover {
+    background: #f0f0f0;
+}
+
+.radio-label input[type="radio"]:checked + .radio-text {
+    font-weight: bold;
+}
+
+.radio-label:has(input[type="radio"]:checked) {
+    border-color: #28a745;
+    background: #e8f5e9;
+}
+
+.radio-text {
+    font-size: 0.9rem;
+}
+
+.radio-text.low {
+    color: #28a745;
+}
+
+.radio-text.medium {
+    color: #ffc107;
+}
+
+.radio-text.high {
+    color: #dc3545;
 }
 
 ul {
     list-style: none;
-    margin-top: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: 70vh;
+    overflow-y: auto;
+    padding-right: 5px;
 }
 
 .task-item {
     background: #fff;
-    margin: 10px 0;
-    padding: 10px;
-    border-radius: 5px;
-    box-shadow: 0 0 5px rgba(0, 0, 0, 0.1);
-    position: relative;
+    padding: 15px;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    border: 1px solid #e0e0e0;
+    transition: all 0.3s;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+}
+
+.task-item:hover {
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+    transform: translateY(-1px);
 }
 
 .task-item.completed {
-    text-decoration: line-through;
     background: #d4edda;
+    border-color: #c3e6cb;
+}
+
+.task-content {
+    margin-bottom: 12px;
+}
+
+.task-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.task-name {
+    font-size: 1.1rem;
+    color: #333;
+    flex: 1;
+}
+
+.task-name.strikethrough {
+    text-decoration: line-through;
+    color: #6c757d;
+}
+
+.priority-badge {
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.priority-badge.low {
+    background: #d4edda;
+    color: #155724;
+}
+
+.priority-badge.medium {
+    background: #fff3cd;
+    color: #856404;
+}
+
+.priority-badge.high {
+    background: #f8d7da;
+    color: #721c24;
+}
+
+.task-details {
+    color: #666;
+    line-height: 1.5;
+}
+
+.task-details small {
+    display: block;
+    margin-bottom: 2px;
 }
 
 .task-actions {
     display: flex;
-    justify-content: space-between;
-    margin-top: 10px;
+    gap: 8px;
+    flex-wrap: wrap;
 }
 
 .task-actions button {
-    padding: 5px;
-    font-size: 14px;
-    border-radius: 5px;
-    cursor: pointer;
-}
-
-.edit-btn {
-    background: #ffc107;
-    color: white;
-}
-
-.delete-btn {
-    background: #dc3545;
-    color: white;
+    padding: 6px 12px;
+    font-size: 0.85rem;
 }
 
 .complete-btn {
@@ -98,8 +265,143 @@ ul {
     color: white;
 }
 
+.complete-btn:hover {
+    background: #0056b3;
+}
+
+.edit-btn {
+    background: #ffc107;
+    color: #333;
+}
+
+.edit-btn:hover {
+    background: #e0a800;
+}
+
+.delete-btn {
+    background: #dc3545;
+    color: white;
+}
+
+.delete-btn:hover {
+    background: #c82333;
+}
+
+.task-edit-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.task-edit-form label {
+    font-weight: bold;
+    color: #555;
+    font-size: 0.85rem;
+    margin-bottom: 2px;
+}
+
+.task-edit-form input[type="text"],
+.task-edit-form input[type="datetime-local"],
+.task-edit-form textarea {
+    padding: 8px;
+    font-size: 14px;
+}
+
+.task-edit-form textarea {
+    min-height: 60px;
+    max-height: 150px;
+}
+
+.task-edit-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 5px;
+}
+
+.save-btn {
+    background: #28a745;
+    color: white;
+}
+
+.save-btn:hover {
+    background: #218838;
+}
+
+.cancel-btn {
+    background: #6c757d;
+    color: white;
+}
+
+.cancel-btn:hover {
+    background: #545b62;
+}
+
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #a1a1a1;
+}
+
+@media (max-width: 900px) {
+    .main-layout {
+        flex-direction: column;
+    }
+    
+    .form-section {
+        flex: none;
+        width: 100%;
+    }
+    
+    .list-section {
+        width: 100%;
+    }
+    
+    ul {
+        max-height: 50vh;
+    }
+}
+
 @media (max-width: 500px) {
+    body {
+        padding: 10px;
+    }
+    
     .container {
-        width: 90%;
+        padding: 15px;
+    }
+    
+    .form-section {
+        padding: 15px;
+    }
+    
+    .priority-group {
+        flex-direction: column;
+        gap: 5px;
+    }
+    
+    .radio-label {
+        width: 100%;
+        justify-content: center;
+    }
+    
+    .task-actions {
+        flex-direction: column;
+    }
+    
+    .task-actions button {
+        width: 100%;
     }
 }
