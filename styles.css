@@ -95,6 +95,46 @@ textarea {
     overflow-y: auto;
 }
 
+.datetime-inputs {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: wrap;
+}
+
+.datetime-inputs input[type="text"] {
+    text-align: center;
+    padding: 10px 8px;
+    font-family: monospace;
+    font-size: 14px;
+}
+
+.datetime-inputs input[type="text"]:focus {
+    background-color: #f0fff4;
+}
+
+.datetime-inputs .dt-year {
+    width: 65px;
+}
+
+.datetime-inputs .dt-month,
+.datetime-inputs .dt-day,
+.datetime-inputs .dt-hour,
+.datetime-inputs .dt-minute {
+    width: 45px;
+}
+
+.datetime-inputs .dt-separator {
+    color: #666;
+    font-weight: bold;
+    font-size: 16px;
+    user-select: none;
+}
+
+.datetime-inputs .dt-space {
+    margin: 0 4px;
+}
+
 button {
     padding: 10px 15px;
     border: none;

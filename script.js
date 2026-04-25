@@ -1,4 +1,191 @@
-document.addEventListener("DOMContentLoaded", loadTasks);
+document.addEventListener("DOMContentLoaded", function() {
+    loadTasks();
+    setupDateTimeInputs();
+});
+
+function setupDateTimeInputs() {
+    setupAutoTab('taskDeadlineYear', 'taskDeadlineMonth', 4);
+    setupAutoTab('taskDeadlineMonth', 'taskDeadlineDay', 2);
+    setupAutoTab('taskDeadlineDay', 'taskDeadlineHour', 2);
+    setupAutoTab('taskDeadlineHour', 'taskDeadlineMinute', 2);
+    
+    enforceNumericInput('taskDeadlineYear');
+    enforceNumericInput('taskDeadlineMonth');
+    enforceNumericInput('taskDeadlineDay');
+    enforceNumericInput('taskDeadlineHour');
+    enforceNumericInput('taskDeadlineMinute');
+}
+
+function setupAutoTab(currentId, nextId, maxLength) {
+    const currentInput = document.getElementById(currentId);
+    const nextInput = document.getElementById(nextId);
+    
+    if (!currentInput) return;
+    
+    currentInput.addEventListener('input', function(e) {
+        const value = this.value.replace(/[^0-9]/g, '');
+        this.value = value;
+        
+        if (value.length >= maxLength && nextInput) {
+            nextInput.focus();
+        }
+    });
+    
+    currentInput.addEventListener('keydown', function(e) {
+        if (e.key === 'Backspace' && this.value === '' && nextInput) {
+            const prevInput = getPreviousInput(currentId);
+            if (prevInput) {
+                prevInput.focus();
+                if (prevInput.value.length > 0) {
+                    prevInput.setSelectionRange(prevInput.value.length, prevInput.value.length);
+                }
+            }
+        }
+    });
+}
+
+function getPreviousInput(currentId) {
+    const order = [
+        'taskDeadlineMinute',
+        'taskDeadlineHour',
+        'taskDeadlineDay',
+        'taskDeadlineMonth',
+        'taskDeadlineYear'
+    ];
+    const index = order.indexOf(currentId);
+    if (index > 0 && index < order.length) {
+        return document.getElementById(order[index - 1]);
+    }
+    return null;
+}
+
+function enforceNumericInput(inputId) {
+    const input = document.getElementById(inputId);
+    if (!input) return;
+    
+    input.addEventListener('keydown', function(e) {
+        if (e.key === 'Tab' || e.key === 'Backspace' || e.key === 'Delete' || 
+            e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+            return;
+        }
+        
+        if (!/^[0-9]$/.test(e.key)) {
+            e.preventDefault();
+        }
+    });
+    
+    input.addEventListener('paste', function(e) {
+        e.preventDefault();
+        const pastedText = (e.clipboardData || window.clipboardData).getData('text');
+        const numericText = pastedText.replace(/[^0-9]/g, '');
+        document.execCommand('insertText', false, numericText);
+    });
+}
+
+function getDeadlineFromInputs() {
+    const year = document.getElementById('taskDeadlineYear')?.value || '';
+    const month = document.getElementById('taskDeadlineMonth')?.value || '';
+    const day = document.getElementById('taskDeadlineDay')?.value || '';
+    const hour = document.getElementById('taskDeadlineHour')?.value || '';
+    const minute = document.getElementById('taskDeadlineMinute')?.value || '';
+    
+    if (!year && !month && !day && !hour && !minute) {
+        return { valid: true, formatted: '', hasAnyValue: false };
+    }
+    
+    if (!year || year.length !== 4) {
+        return { valid: false, error: "Year must be 4 digits (e.g., 2026)", hasAnyValue: true };
+    }
+    
+    if (!month || month.length !== 2) {
+        return { valid: false, error: "Month must be 2 digits (e.g., 04)", hasAnyValue: true };
+    }
+    
+    const monthNum = parseInt(month, 10);
+    if (monthNum < 1 || monthNum > 12) {
+        return { valid: false, error: "Month must be between 01 and 12", hasAnyValue: true };
+    }
+    
+    if (!day || day.length !== 2) {
+        return { valid: false, error: "Day must be 2 digits (e.g., 25)", hasAnyValue: true };
+    }
+    
+    const dayNum = parseInt(day, 10);
+    if (dayNum < 1 || dayNum > 31) {
+        return { valid: false, error: "Day must be between 01 and 31", hasAnyValue: true };
+    }
+    
+    if (!hour || hour.length !== 2) {
+        return { valid: false, error: "Hour must be 2 digits (e.g., 14)", hasAnyValue: true };
+    }
+    
+    const hourNum = parseInt(hour, 10);
+    if (hourNum < 0 || hourNum > 23) {
+        return { valid: false, error: "Hour must be between 00 and 23", hasAnyValue: true };
+    }
+    
+    if (!minute || minute.length !== 2) {
+        return { valid: false, error: "Minute must be 2 digits (e.g., 30)", hasAnyValue: true };
+    }
+    
+    const minuteNum = parseInt(minute, 10);
+    if (minuteNum < 0 || minuteNum > 59) {
+        return { valid: false, error: "Minute must be between 00 and 59", hasAnyValue: true };
+    }
+    
+    const formatted = `${year}-${month}-${day}T${hour}:${minute}`;
+    
+    const dateObj = new Date(formatted);
+    if (isNaN(dateObj.getTime())) {
+        return { valid: false, error: "Invalid date. Please check month and day values.", hasAnyValue: true };
+    }
+    
+    return { valid: true, formatted: formatted, hasAnyValue: true };
+}
+
+function populateDateTimeInputs(deadline, prefix = '') {
+    if (!deadline || deadline.trim() === '') {
+        clearDateTimeInputs(prefix);
+        return;
+    }
+    
+    try {
+        const match = deadline.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
+        if (match) {
+            setInputValue(prefix + 'Year', match[1]);
+            setInputValue(prefix + 'Month', match[2]);
+            setInputValue(prefix + 'Day', match[3]);
+            setInputValue(prefix + 'Hour', match[4]);
+            setInputValue(prefix + 'Minute', match[5]);
+        } else {
+            const dateObj = new Date(deadline);
+            if (!isNaN(dateObj.getTime())) {
+                setInputValue(prefix + 'Year', dateObj.getFullYear().toString());
+                setInputValue(prefix + 'Month', String(dateObj.getMonth() + 1).padStart(2, '0'));
+                setInputValue(prefix + 'Day', String(dateObj.getDate()).padStart(2, '0'));
+                setInputValue(prefix + 'Hour', String(dateObj.getHours()).padStart(2, '0'));
+                setInputValue(prefix + 'Minute', String(dateObj.getMinutes()).padStart(2, '0'));
+            }
+        }
+    } catch (e) {
+        clearDateTimeInputs(prefix);
+    }
+}
+
+function setInputValue(id, value) {
+    const input = document.getElementById(id);
+    if (input) {
+        input.value = value;
+    }
+}
+
+function clearDateTimeInputs(prefix = '') {
+    setInputValue(prefix + 'Year', '');
+    setInputValue(prefix + 'Month', '');
+    setInputValue(prefix + 'Day', '');
+    setInputValue(prefix + 'Hour', '');
+    setInputValue(prefix + 'Minute', '');
+}
 
 function getSelectedPriority() {
     const radioButtons = document.querySelectorAll('input[name="priority"]');
@@ -52,11 +239,11 @@ function addTask() {
     const taskName = document.getElementById("taskName").value;
     const taskPriority = getSelectedPriority();
     const taskNotes = document.getElementById("taskNotes").value;
-    const taskDeadline = document.getElementById("taskDeadline").value;
     
-    const deadlineValidation = validateDeadline(taskDeadline);
-    if (!deadlineValidation.valid) {
-        alert(deadlineValidation.error);
+    const deadlineResult = getDeadlineFromInputs();
+    
+    if (deadlineResult.hasAnyValue && !deadlineResult.valid) {
+        alert(deadlineResult.error);
         return;
     }
     
@@ -70,7 +257,7 @@ function addTask() {
         name: taskName,
         priority: taskPriority,
         notes: taskNotes,
-        deadline: deadlineValidation.formatted,
+        deadline: deadlineResult.formatted,
         created: new Date().toISOString(),
         completed: false
     };
@@ -177,6 +364,19 @@ function startEditTask(id) {
     };
     priorityChecked[task.priority] = "checked";
     
+    let year = '', month = '', day = '', hour = '', minute = '';
+    
+    if (task.deadline && task.deadline.trim() !== '') {
+        const match = task.deadline.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
+        if (match) {
+            year = match[1];
+            month = match[2];
+            day = match[3];
+            hour = match[4];
+            minute = match[5];
+        }
+    }
+    
     taskItem.innerHTML = `
         <div class="task-edit-form">
             <label>Task Name</label>
@@ -202,7 +402,17 @@ function startEditTask(id) {
             <textarea id="editNotes_${id}" rows="3">${escapeHtml(task.notes)}</textarea>
             
             <label>Deadline (YYYY-MM-DD HH:MM)</label>
-            <input type="datetime-local" id="editDeadline_${id}" value="${task.deadline || ''}">
+            <div class="datetime-inputs">
+                <input type="text" id="editDeadlineYear_${id}" placeholder="YYYY" maxlength="4" class="dt-year" title="Year (4 digits)" value="${year}">
+                <span class="dt-separator">-</span>
+                <input type="text" id="editDeadlineMonth_${id}" placeholder="MM" maxlength="2" class="dt-month" title="Month (01-12)" value="${month}">
+                <span class="dt-separator">-</span>
+                <input type="text" id="editDeadlineDay_${id}" placeholder="DD" maxlength="2" class="dt-day" title="Day (01-31)" value="${day}">
+                <span class="dt-separator dt-space">&nbsp;</span>
+                <input type="text" id="editDeadlineHour_${id}" placeholder="HH" maxlength="2" class="dt-hour" title="Hour (00-23)" value="${hour}">
+                <span class="dt-separator">:</span>
+                <input type="text" id="editDeadlineMinute_${id}" placeholder="MM" maxlength="2" class="dt-minute" title="Minute (00-59)" value="${minute}">
+            </div>
             
             <div class="task-edit-actions">
                 <button class="save-btn" onclick="saveEditTask(${id})">Save</button>
@@ -210,6 +420,101 @@ function startEditTask(id) {
             </div>
         </div>
     `;
+    
+    setupEditDateTimeInputs(id);
+}
+
+function setupEditDateTimeInputs(id) {
+    const prefix = `editDeadline`;
+    const suffix = `_${id}`;
+    
+    setupAutoTabForEdit(prefix + 'Year' + suffix, prefix + 'Month' + suffix, 4);
+    setupAutoTabForEdit(prefix + 'Month' + suffix, prefix + 'Day' + suffix, 2);
+    setupAutoTabForEdit(prefix + 'Day' + suffix, prefix + 'Hour' + suffix, 2);
+    setupAutoTabForEdit(prefix + 'Hour' + suffix, prefix + 'Minute' + suffix, 2);
+    
+    enforceNumericInput(prefix + 'Year' + suffix);
+    enforceNumericInput(prefix + 'Month' + suffix);
+    enforceNumericInput(prefix + 'Day' + suffix);
+    enforceNumericInput(prefix + 'Hour' + suffix);
+    enforceNumericInput(prefix + 'Minute' + suffix);
+}
+
+function setupAutoTabForEdit(currentId, nextId, maxLength) {
+    const currentInput = document.getElementById(currentId);
+    const nextInput = document.getElementById(nextId);
+    
+    if (!currentInput) return;
+    
+    currentInput.addEventListener('input', function(e) {
+        const value = this.value.replace(/[^0-9]/g, '');
+        this.value = value;
+        
+        if (value.length >= maxLength && nextInput) {
+            nextInput.focus();
+        }
+    });
+}
+
+function getEditDeadlineFromInputs(id) {
+    const year = document.getElementById(`editDeadlineYear_${id}`)?.value || '';
+    const month = document.getElementById(`editDeadlineMonth_${id}`)?.value || '';
+    const day = document.getElementById(`editDeadlineDay_${id}`)?.value || '';
+    const hour = document.getElementById(`editDeadlineHour_${id}`)?.value || '';
+    const minute = document.getElementById(`editDeadlineMinute_${id}`)?.value || '';
+    
+    if (!year && !month && !day && !hour && !minute) {
+        return { valid: true, formatted: '', hasAnyValue: false };
+    }
+    
+    if (!year || year.length !== 4) {
+        return { valid: false, error: "Year must be 4 digits (e.g., 2026)", hasAnyValue: true };
+    }
+    
+    if (!month || month.length !== 2) {
+        return { valid: false, error: "Month must be 2 digits (e.g., 04)", hasAnyValue: true };
+    }
+    
+    const monthNum = parseInt(month, 10);
+    if (monthNum < 1 || monthNum > 12) {
+        return { valid: false, error: "Month must be between 01 and 12", hasAnyValue: true };
+    }
+    
+    if (!day || day.length !== 2) {
+        return { valid: false, error: "Day must be 2 digits (e.g., 25)", hasAnyValue: true };
+    }
+    
+    const dayNum = parseInt(day, 10);
+    if (dayNum < 1 || dayNum > 31) {
+        return { valid: false, error: "Day must be between 01 and 31", hasAnyValue: true };
+    }
+    
+    if (!hour || hour.length !== 2) {
+        return { valid: false, error: "Hour must be 2 digits (e.g., 14)", hasAnyValue: true };
+    }
+    
+    const hourNum = parseInt(hour, 10);
+    if (hourNum < 0 || hourNum > 23) {
+        return { valid: false, error: "Hour must be between 00 and 23", hasAnyValue: true };
+    }
+    
+    if (!minute || minute.length !== 2) {
+        return { valid: false, error: "Minute must be 2 digits (e.g., 30)", hasAnyValue: true };
+    }
+    
+    const minuteNum = parseInt(minute, 10);
+    if (minuteNum < 0 || minuteNum > 59) {
+        return { valid: false, error: "Minute must be between 00 and 59", hasAnyValue: true };
+    }
+    
+    const formatted = `${year}-${month}-${day}T${hour}:${minute}`;
+    
+    const dateObj = new Date(formatted);
+    if (isNaN(dateObj.getTime())) {
+        return { valid: false, error: "Invalid date. Please check month and day values.", hasAnyValue: true };
+    }
+    
+    return { valid: true, formatted: formatted, hasAnyValue: true };
 }
 
 function getSelectedEditPriority(id) {
@@ -226,11 +531,11 @@ function saveEditTask(id) {
     const taskName = document.getElementById(`editName_${id}`).value;
     const taskPriority = getSelectedEditPriority(id);
     const taskNotes = document.getElementById(`editNotes_${id}`).value;
-    const taskDeadline = document.getElementById(`editDeadline_${id}`).value;
     
-    const deadlineValidation = validateDeadline(taskDeadline);
-    if (!deadlineValidation.valid) {
-        alert(deadlineValidation.error);
+    const deadlineResult = getEditDeadlineFromInputs(id);
+    
+    if (deadlineResult.hasAnyValue && !deadlineResult.valid) {
+        alert(deadlineResult.error);
         return;
     }
     
@@ -247,7 +552,7 @@ function saveEditTask(id) {
                 name: taskName,
                 priority: taskPriority,
                 notes: taskNotes,
-                deadline: deadlineValidation.formatted
+                deadline: deadlineResult.formatted
             };
         }
         return task;
@@ -276,7 +581,7 @@ function refreshTasks() {
 function clearForm() {
     document.getElementById("taskName").value = "";
     document.getElementById("taskNotes").value = "";
-    document.getElementById("taskDeadline").value = "";
+    clearDateTimeInputs('taskDeadline');
     
     const radioButtons = document.querySelectorAll('input[name="priority"]');
     for (const radio of radioButtons) {

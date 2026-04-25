@@ -37,8 +37,18 @@
                     <label for="taskNotes">Task Notes</label>
                     <textarea id="taskNotes" placeholder="Enter task notes (optional)" rows="4"></textarea>
                     
-                    <label for="taskDeadline">Deadline (YYYY-MM-DD HH:MM)</label>
-                    <input type="datetime-local" id="taskDeadline">
+                    <label>Deadline (YYYY-MM-DD HH:MM)</label>
+                    <div class="datetime-inputs">
+                        <input type="text" id="taskDeadlineYear" placeholder="YYYY" maxlength="4" class="dt-year" title="Year (4 digits)">
+                        <span class="dt-separator">-</span>
+                        <input type="text" id="taskDeadlineMonth" placeholder="MM" maxlength="2" class="dt-month" title="Month (01-12)">
+                        <span class="dt-separator">-</span>
+                        <input type="text" id="taskDeadlineDay" placeholder="DD" maxlength="2" class="dt-day" title="Day (01-31)">
+                        <span class="dt-separator dt-space">&nbsp;</span>
+                        <input type="text" id="taskDeadlineHour" placeholder="HH" maxlength="2" class="dt-hour" title="Hour (00-23)">
+                        <span class="dt-separator">:</span>
+                        <input type="text" id="taskDeadlineMinute" placeholder="MM" maxlength="2" class="dt-minute" title="Minute (00-59)">
+                    </div>
                     
                     <button onclick="addTask()">Add Task</button>
                 </div>
